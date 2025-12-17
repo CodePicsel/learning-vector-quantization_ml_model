@@ -22,3 +22,8 @@ y = np.array(['apple'] * n_per_class + ['orange'] * n_per_class + ['banana'] * n
 
 df = pd.DataFrame(X, columns=['weight_g', 'color_score', 'texture_score'])
 df['label'] = y
+
+
+csv_path = 'toy_data.csv'
+df.to_csv(csv_path, index=False)
+print(df)
