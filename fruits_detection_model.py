@@ -25,5 +25,15 @@ df['label'] = y
 
 
 csv_path = 'toy_data.csv'
-df.to_csv(csv_path, index=False)
-print(df)
+# df.to_csv(csv_path, index=False)
+# print(df)
+
+X_values = df[['weight_g', 'color_score', 'texture_score']].values
+mins = X_values.min(axis=0)
+maxs = X_values.max(axis=0)
+# print(f'min: {mins} ; maxs: {maxs}')
+X_scaled = (X_values-mins)/(maxs-mins + 1e-9)
+
+indices = np.random.permutation(len(X_scaled))
+train_idx = indices[:int(.8 * len(indices))]
+test_idx = indices[int(.8*len(indices)):]
