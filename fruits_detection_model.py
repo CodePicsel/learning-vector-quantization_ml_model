@@ -37,3 +37,6 @@ X_scaled = (X_values-mins)/(maxs-mins + 1e-9)
 indices = np.random.permutation(len(X_scaled))
 train_idx = indices[:int(.8 * len(indices))]
 test_idx = indices[int(.8*len(indices)):]
+
+X_train, y_train = X_scaled[train_idx], y[train_idx]
+X_test, y_test = X_scaled[test_idx], y[test_idx]
