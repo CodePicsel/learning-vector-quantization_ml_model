@@ -86,10 +86,21 @@ class LVQ:
         return self
 
     def predict(self, X):
-        raise NotImplementedError
+        X=X.astype(float)
+        preds=[]
+        for xi in X:
+            dists = np.linalg.norm(self.protoypes-xi, axis=1)
+            j=np.argmin(dists)
+            preds.append(self.proto_labels[j])
+        return np.array(preds)
 
-    def score(self, X, y):
-        raise NotImplementedError
+    def save(self, path):
+        np.savez(path, prototypes=self.protoypes, proto_labels=self.proto_labels)
 
 lvq = LVQ(n_proototypes_per_class=1, lr=0.1, epochs=40, decay=0.98, random_state=1)
 lvq.fit(X_train, y_train)
+
+train_acc = (lvq.predict(X_train) == y_train).mean()
+test_acc = (lvq.predict(X_test) == y_test).mean()
+print(f"Train accurarcy: {train_acc*100:.1f}%")
+print(f"Test accurarcy: {test_acc*100:.1f}%")
