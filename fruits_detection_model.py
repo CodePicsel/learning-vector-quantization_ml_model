@@ -53,12 +53,11 @@ class LVQ:
 
     def _init_prototypes(self, x, y):
         rng = np.random.RandomState(self.random_state)
-        dx = rng.permutation(n)
         classes = np.unique(y)
         prototypes = []
         labels = []
         for c in classes:
-            Xc = x[y==c]
+            Xc = x[y == c]
             for i in range(self.n_prototypes_per_class):
                 idx = rng.randint(0, Xc.shape[0])
                 prototypes.append(Xc[idx].copy())
@@ -77,12 +76,12 @@ class LVQ:
             for i in idx:
                 xi = X[i]
                 yi = y[i]
-                dists = np.linalg.norm(self.protoypes-xi, axis=1)
+                dists = np.linalg.norm(self.prototypes-xi, axis=1)
                 j=np.argmin(dists)
                 if self.proto_labels[j] == yi:
-                    self.protoypes[j]+=alpha * (xi-self.protoypes[j])
+                    self.prototypes[j]+=alpha * (xi-self.prototypes[j])
                 else:
-                    self.protoypes[j] -= alpha*(xi-self.protoypes[j])
+                    self.prototypes[j] -= alpha*(xi-self.prototypes[j])
             alpha *= self.decay
         return self
 
@@ -90,13 +89,13 @@ class LVQ:
         X=X.astype(float)
         preds=[]
         for xi in X:
-            dists = np.linalg.norm(self.protoypes-xi, axis=1)
+            dists = np.linalg.norm(self.prototypes-xi, axis=1)
             j=np.argmin(dists)
             preds.append(self.proto_labels[j])
         return np.array(preds)
 
     def save(self, path):
-        np.savez(path, prototypes=self.protoypes, proto_labels=self.proto_labels)
+        np.savez(path, prototypes=self.prototypes, proto_labels=self.proto_labels)
 
 lvq = LVQ(n_prototypes_per_class=1, lr=0.1, epochs=40, decay=0.98, random_state=1)
 lvq.fit(X_train, y_train)
