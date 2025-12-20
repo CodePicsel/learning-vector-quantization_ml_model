@@ -60,7 +60,7 @@ class LVQ:
             Xc = X[y==c]
             for i in range(self.n_per_class):
                 idx = rng.randint(0, Xc.shape[0])
-                prototypes.append(Xc[idx].copt())
+                prototypes.append(Xc[idx].copy())
                 labels.append(c)
         self.protoypes = np.vstack(prototypes)
         self.proto_labels = np.array(labels)
