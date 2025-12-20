@@ -1,5 +1,7 @@
 import numpy as np
 import pandas as pd
+import re 
+import shutil
 import os
 
 np.random.seed(42)
@@ -104,3 +106,39 @@ train_acc = (lvq.predict(X_train) == y_train).mean()
 test_acc = (lvq.predict(X_test) == y_test).mean()
 print(f"Train accurarcy: {train_acc*100:.1f}%")
 print(f"Test accurarcy: {test_acc*100:.1f}%")
+
+
+def save_prototypes_versioned(prototypes, proto_labels,
+                              save_dir='data',
+                              base_name='lvq_fruits_prototypes',
+                              keep_latest=True,
+                              version_digits=3):
+    os.makedirs(save_dir, exist_ok=True)
+    pattern = re.compile(r'^'+re.escape(base_name) + r'_v(\d{'+str(version_digits)+r'})\.npz$')
+    max_v=0
+    for fn in os.listdir(save_dir):
+        m=pattern.match(fn)
+        if m:
+            try:
+                v=int(m.group(1))
+                if v>max_v:
+                    max_v=v
+            except ValueError:
+                pass
+    next_v = max_v+1
+    ver_str = str(next_v).zfill(version_digits)
+    versioned_fname = f"{base_name}_v{ver_str}.npz"
+    versioned_path = os.path.join(save_dir, versioned_fname)
+    np.savez(versioned_path, prototypes=prototypes, proto_labels=proto_labels)
+    if keep_latest:
+        latest_path = os.path.join(save_dir, f"{base_name}_latest.npz")
+        shutil.copyfile(versioned_path, latest_path)
+    return versioned_path
+
+model_path = save_prototypes_versioned(lvq.prototypes, lvq.proto_labels,
+                                       save_dir='data',
+                                        base_name='lvq_fruits_prototypes',
+                                         keep_latest=True)
+print("Saved versioned prototypes to:", model_path)
+print("Also updated latest copyat: ", os.path.join('data', 'lvq_fruits_prototypes_latest.npz'))
+
